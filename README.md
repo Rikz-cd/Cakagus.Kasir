@@ -5,6 +5,7 @@ Aplikasi web untuk toko **CAK AGUS** (print/fotocopy, ATK, minuman). Admin menca
 
 - **Demo online:** https://cakagus-comp.web.app
 - **Login:** username `admin` / password `toko123`
+- **Link n8n** https://n8n.yadikazone.my.id/workflow/eEHQdKAZOODnuvmK
 
 ## Manfaat
 
