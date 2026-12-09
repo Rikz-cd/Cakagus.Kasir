@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dashboard | CAK AGUS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        #mobileSidebar { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col lg:flex-row">
+
+    <!-- OVERLAY SIDEBAR MOBILE -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+
+    <!-- SIDEBAR KIRI -->
+    <aside id="mobileSidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col justify-between p-6 z-50 shadow-xl lg:shadow-sm transform -translate-x-full lg:translate-x-0 transition-transform">
+        <div>
+            <div class="flex items-center justify-between mb-8 px-2">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                        <i class="fa-solid fa-computer text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-black tracking-wider text-slate-900">CAK AGUS</span>
+                </div>
+                <button id="btnCloseSidebar" class="lg:hidden text-slate-400 hover:text-slate-600 p-2">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <nav class="space-y-2">
+                <a href="dashboard.html" class="flex items-center px-4 py-3 bg-indigo-50 text-indigo-600 rounded-2xl font-semibold transition-all shadow-sm">
+                    <i class="fa-solid fa-house mr-3 text-lg"></i> Dashboard
+                </a>
+                <a href="../barang/index.html" class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-medium transition-all group">
+                    <i class="fa-solid fa-boxes-stacked mr-3 text-lg text-slate-400 group-hover:text-indigo-600 transition-colors"></i> Kelola Barang
+                </a>
+                <a href="../pemasukan/index.html" class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-medium transition-all group">
+                    <i class="fa-solid fa-arrow-down mr-3 text-lg text-emerald-500 group-hover:scale-125 transition-transform"></i> Pemasukan
+                </a>
+                <a href="../pengeluaran/index.html" class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-medium transition-all group">
+                    <i class="fa-solid fa-arrow-up mr-3 text-lg text-rose-500 group-hover:scale-125 transition-transform"></i> Pengeluaran
+                </a>
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+            <button id="btnLogout" class="w-full flex items-center justify-center px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-2xl font-semibold transition-all shadow-sm">
+                <i class="fa-solid fa-power-off mr-2"></i> Keluar Sistem
+            </button>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 flex flex-col min-h-screen w-full">
+        
+        <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 py-4 flex justify-between items-center shadow-sm">
+            <div class="flex items-center space-x-3">
+                <button id="btnOpenSidebar" class="lg:hidden text-slate-700 hover:text-indigo-600 p-2 rounded-xl bg-slate-100 transition">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Ringkasan Finansial</h2>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Monitor seluruh transaksi real-time di sini</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button id="btnExport" type="button" title="Export Excel (sesuai filter yang aktif)" aria-label="Export Excel" class="bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 sm:px-4 py-2 rounded-xl font-semibold text-xs border border-amber-200 transition-all shadow-sm flex items-center cursor-pointer">
+                    <i class="fa-solid fa-file-excel sm:mr-2 text-amber-600"></i> <span class="hidden sm:inline">Export Excel</span>
+                </button>
+
+                <button id="btnHapusSemua" type="button" title="Hapus semua transaksi" aria-label="Hapus semua transaksi" class="bg-rose-50 hover:bg-rose-100 text-rose-700 px-3 sm:px-4 py-2 rounded-xl font-semibold text-xs border border-rose-200 transition-all shadow-sm flex items-center cursor-pointer">
+                    <i class="fa-solid fa-trash-can sm:mr-2 text-rose-600"></i> <span class="hidden sm:inline">Hapus Semua</span>
+                </button>
+
+                <div class="h-6 w-[1px] bg-slate-200 hidden sm:block"></div>
+                
+                <div class="flex items-center space-x-2 bg-slate-100 px-2.5 py-1.5 rounded-2xl border border-slate-200">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-md">
+                        A
+                    </div>
+                    <div class="hidden sm:block text-left pr-1">
+                        <p class="text-xs font-bold text-slate-800">Admin</p>
+                        <p class="text-[10px] text-emerald-600 font-semibold flex items-center"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping mr-1"></span> Aktif</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 sm:p-8 animate-fade-up max-w-7xl mx-auto w-full">
+            
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-2">
+                <!-- Card Tunai -->
+                <div class="bg-white p-3.5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-emerald-100 p-2.5 sm:p-3 rounded-2xl text-emerald-600"><i class="fa-solid fa-wallet text-lg"></i></div>
+                        <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Masuk</span>
+                    </div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Tunai</p>
+                    <p id="totalTunai" class="text-base sm:text-2xl font-black text-slate-900 transition-all">Rp 0</p>
+                </div>
+
+                <!-- Card QRIS -->
+                <div class="bg-white p-3.5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-cyan-100 p-2.5 sm:p-3 rounded-2xl text-cyan-600"><i class="fa-solid fa-qrcode text-lg"></i></div>
+                        <span class="text-[10px] font-bold text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-full">Masuk</span>
+                    </div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total QRIS</p>
+                    <p id="totalQris" class="text-base sm:text-2xl font-black text-slate-900 transition-all">Rp 0</p>
+                </div>
+
+                <!-- Card Pengeluaran -->
+                <div class="bg-white p-3.5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-rose-100 p-2.5 sm:p-3 rounded-2xl text-rose-600"><i class="fa-solid fa-cart-shopping text-lg"></i></div>
+                        <span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">Keluar</span>
+                    </div>
+                    <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Pengeluaran</p>
+                    <p id="totalPengeluaran" class="text-base sm:text-2xl font-black text-slate-900 transition-all">Rp 0</p>
+                </div>
+
+                <!-- Card Laba Bersih -->
+                <div class="bg-white p-3.5 sm:p-6 rounded-3xl border border-indigo-200 shadow-sm ring-1 ring-indigo-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="bg-indigo-100 p-2.5 sm:p-3 rounded-2xl text-indigo-600"><i class="fa-solid fa-scale-balanced text-lg"></i></div>
+                        <span class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">Selisih</span>
+                    </div>
+                    <p id="labaLabel" class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Laba Bersih</p>
+                    <p id="totalLaba" class="text-base sm:text-2xl font-black text-slate-900 transition-all">Rp 0</p>
+                </div>
+            </div>
+            <p id="infoFilter" class="text-[11px] text-slate-400 mb-6 px-1">Ringkasan mengikuti filter pada tabel di bawah.</p>
+
+            <!-- Analisis -->
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-chart-line mr-1.5 text-indigo-600"></i>Analisis</h2>
+                <button id="btnToggleAnalisis" type="button" aria-expanded="true" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer"><span>Sembunyikan analisis</span><i class="fa-solid fa-chevron-up text-[10px]"></i></button>
+            </div>
+            <div id="panelAnalisis" class="mb-6 space-y-3 sm:space-y-4">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 text-[10px] sm:text-[11px] leading-snug">
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-3"><p class="font-bold text-slate-500 mb-0.5">Pemasukan</p><div id="deltaMasuk"></div></div>
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-3"><p class="font-bold text-slate-500 mb-0.5">Pengeluaran</p><div id="deltaKeluar"></div></div>
+                    <div class="bg-white border border-slate-200/80 rounded-2xl p-3"><p class="font-bold text-slate-500 mb-0.5">Laba</p><div id="deltaLaba"></div></div>
+                </div>
+                <div id="statCepat" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+                <div class="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 id="judulTren" class="text-sm font-bold text-slate-800">Tren</h3>
+                        <div class="flex items-center gap-3 text-[11px] text-slate-500"><span><i class="fa-solid fa-square text-emerald-500 mr-1"></i>Masuk</span><span><i class="fa-solid fa-square text-rose-500 mr-1"></i>Keluar</span></div>
+                    </div>
+                    <div id="chartTren"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                    <div class="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5"><h3 class="text-sm font-bold text-slate-800 mb-3"><i class="fa-solid fa-fire mr-1.5 text-orange-500"></i>Terlaris (5 teratas)</h3><div id="listTerlaris" class="space-y-3"></div></div>
+                    <div class="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5"><h3 class="text-sm font-bold text-slate-800 mb-3"><i class="fa-solid fa-chart-pie mr-1.5 text-violet-500"></i>Komposisi pemasukan</h3><div id="listKomposisi" class="space-y-3"></div></div>
+                </div>
+            </div>
+
+            <!-- Tabel Riwayat Transaksi -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                
+                <!-- BAGIAN FILTER & PENCARIAN -->
+                <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center"><i class="fa-solid fa-filter mr-2 text-indigo-600"></i> Riwayat Transaksi</h3>
+                        <div class="flex items-center gap-3 mt-1">
+                            <p class="text-[11px] text-slate-500">Gunakan filter untuk mencari data tertentu</p>
+                            <button onclick="bukaModalBackdate()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-[10px] font-bold px-2 py-1 rounded border border-indigo-200 transition-colors">
+                                <i class="fa-solid fa-clock-rotate-left mr-1"></i> Input Data Lalu
+                            </button>
+                        </div>
+                    </div>                    
+                    <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2 w-full lg:w-auto">
+                        <!-- Input Cari Text -->
+                        <div class="relative col-span-2 sm:col-span-1 w-full sm:w-48">
+                            <input type="text" id="searchTransaksi" placeholder="Cari barang / admin..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm shadow-sm transition-all">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs sm:text-sm"></i>
+                        </div>
+                        
+                        <!-- Dropdown Filter Kategori -->
+                        <select id="filterKategori" class="w-full sm:w-40 px-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm text-slate-600 shadow-sm cursor-pointer transition-all">
+                            <option value="Semua">Semua Kategori</option>
+                            <option value="[Print/Fotocopy]">🖨️ Jasa Print/Foto</option>
+                            <option value="[Barang ATK]">📚 Barang ATK</option>
+                            <option value="[Minuman]">🍹 Minuman</option>
+                            <option value="Pengeluaran">Keluar (Pengeluaran)</option>
+                        </select>
+                        
+                        <!-- Dropdown Filter Metode Bayar -->
+                        <select id="filterMetode" class="w-full sm:w-40 px-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm text-slate-600 shadow-sm cursor-pointer transition-all">
+                            <option value="Semua">Semua Metode</option>
+                            <option value="Cash">💵 Tunai (Cash)</option>
+                            <option value="QRIS">📱 QRIS / Tf</option>
+                        </select>
+
+                        <!-- Dropdown Filter Periode -->
+                        <select id="filterPeriode" class="w-full sm:w-40 px-3 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm text-slate-600 shadow-sm cursor-pointer transition-all">
+                            <option value="semua">📆 Semua Waktu</option>
+                            <option value="hari_ini">Hari Ini</option>
+                            <option value="kemarin">Kemarin</option>
+                            <option value="minggu_ini">Minggu Ini</option>
+                            <option value="bulan_ini">Bulan Ini</option>
+                            <option value="custom">Pilih Tanggal...</option>
+                        </select>
+
+                        <button id="btnResetFilter" type="button" title="Reset semua filter" class="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 rounded-xl text-xs shadow-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i><span class="sm:hidden ml-1">Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris Rentang Tanggal (muncul saat memilih "Pilih Tanggal...") -->
+                <div id="barisTanggal" class="hidden px-4 sm:px-5 py-3 border-b border-slate-100 bg-white flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span class="font-semibold">Dari</span>
+                    <input type="date" id="tglDari" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm">
+                    <span class="font-semibold">sampai</span>
+                    <input type="date" id="tglSampai" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm">
+                </div>
+
+                <!-- Bagian Render Tabel -->
+                <div class="hidden lg:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[900px]">
+                        <thead>
+                            <tr class="text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-100 bg-slate-50/30">
+                                <th class="p-3.5 sm:p-4 font-semibold">Waktu</th>
+                                <th class="p-3.5 sm:p-4 font-semibold">Jenis</th>
+                                <th class="p-3.5 sm:p-4 font-semibold">Keterangan</th>
+                                <th class="p-3.5 sm:p-4 font-semibold">Qty</th>
+                                <th class="p-3.5 sm:p-4 font-semibold">Harga</th>
+                                <th class="p-3.5 sm:p-4 font-semibold">Metode</th>
+                                <th class="p-3.5 sm:p-4 font-semibold">Dicatat Oleh</th>
+                                <th class="p-3.5 sm:p-4 font-semibold text-right">Total</th>
+                                <th class="p-3.5 sm:p-4 font-semibold text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody" class="text-xs sm:text-sm divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <!-- Daftar kartu untuk HP & tablet -->
+                <div id="listMobile" class="lg:hidden divide-y divide-slate-100"></div>
+                <div id="footerTabel" class="p-4 text-center empty:hidden"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL EDIT TRANSAKSI -->
+    <div id="modalEditTransaksi" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md max-h-[92vh] overflow-y-auto p-5 sm:p-8 animate-fade-up">
+            <div class="flex justify-between items-center mb-5 border-b pb-3">
+                <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-pen-to-square text-indigo-600 mr-2"></i> Edit Transaksi</h3>
+                <button onclick="tutupModalTransaksi()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="formEditTransaksi" class="space-y-4">
+                <input type="hidden" id="editIdTransaksi">
+                <div>
+                    <label class="block text-slate-600 text-xs font-bold uppercase mb-1">Nama / Keterangan</label>
+                    <input type="text" id="editNamaTransaksi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" required>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-1">Jumlah (Qty)</label>
+                        <input type="number" id="editJumlahTransaksi" min="1" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-1">Harga / Total</label>
+                        <input type="number" id="editHargaTransaksi" min="0" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-600 text-xs font-bold uppercase mb-1">Metode Pembayaran</label>
+                    <select id="editMetodeTransaksi" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        <option value="Cash">Cash</option>
+                        <option value="QRIS">QRIS</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3 pt-4">
+                    <button type="button" onclick="tutupModalTransaksi()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-xl text-sm transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md transition">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL INPUT DATA MASA LALU (BACKDATE) -->
+    <div id="modalBackdate" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg my-8 animate-fade-up">
+            
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-5 sm:p-6 text-white flex justify-between items-center rounded-t-3xl shadow-md">
+                <h3 class="text-base font-bold flex items-center"><i class="fa-solid fa-clock-rotate-left mr-2"></i> Input Transaksi Terlewat</h3>
+                <button onclick="tutupModalBackdate()" class="bg-white/20 hover:bg-white/30 p-2 rounded-full transition backdrop-blur-md">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <form id="formBackdate" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-slate-600 text-xs font-bold uppercase mb-1.5">1. Pilih Tanggal & Jam (Yg Terlewat)</label>
+                    <input type="datetime-local" id="bdWaktu" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3">
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-1.5">2. Jenis Arus</label>
+                        <select id="bdJenis" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm" required>
+                            <option value="Pemasukan">Pemasukan</option>
+                            <option value="Pengeluaran">Pengeluaran</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-1.5">Metode Bayar</label>
+                        <select id="bdMetode" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
+                            <option value="Cash">Tunai (Cash)</option>
+                            <option value="QRIS">QRIS / Transfer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-600 text-xs font-bold uppercase mb-1.5">3. Keterangan / Nama Barang</label>
+                    <input type="text" id="bdNama" placeholder="Contoh: [Minuman] Es Teh Jumbo / Beli Kertas" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm" required>
+                    <p class="text-[10px] text-slate-400 mt-1">Gunakan awalan [Barang ATK], [Minuman], dll untuk Pemasukan agar rapi di filter.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-1.5">Jumlah Qty (Opsional)</label>
+                        <input type="number" id="bdQty" min="1" placeholder="1" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-1.5">Total Harga (Rp)</label>
+                        <input type="number" id="bdTotal" min="0" placeholder="15000" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 text-sm" required>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="btnSubmitBackdate" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md transition-all text-sm tracking-wide">
+                        <i class="fa-solid fa-save mr-2"></i> SIMPAN DATA LALU
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CUSTOM FLOATING CHAT WIDGET -->
+    <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 font-sans">
+        <!-- Tombol Bubble Chat -->
+        <button id="chatToggleBtn" class="w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-2xl flex items-center justify-center transition-transform hover:scale-105 cursor-pointer">
+            <i class="fa-solid fa-comment-dots text-2xl"></i>
+        </button>
+
+        <!-- Jendela Kotak Chat -->
+        <div id="chatWindow" class="hidden fixed inset-x-3 top-16 bottom-24 sm:absolute sm:left-auto sm:top-auto sm:right-0 sm:bottom-16 sm:w-96 sm:h-[500px] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-fade-up">
+            <!-- Header Chat -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 p-4 text-white flex justify-between items-center shadow-md">
+                <div>
+                    <h3 class="font-bold text-sm">Asisten AI CAK AGUS</h3>
+                    <p class="text-[10px] text-indigo-100">Catat transaksi, laporan & import Excel</p>
+                </div>
+                <button id="chatCloseBtn" class="bg-white/20 hover:bg-white/30 p-1.5 rounded-full transition"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            
+            <!-- Ruang Pesan -->
+            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+                <div class="flex items-start space-x-2">
+                    <div class="bg-indigo-100 text-indigo-800 p-3 rounded-2xl max-w-[85%] rounded-tl-none shadow-sm">
+                        Halo <b id="chatAdminName">Admin</b>! 👋<br>Saya bisa mencatat transaksi dan membuat laporan. Coba ketik:<br>• <i>jual es teh 2 qris</i><br>• <i>beli kertas hvs 50000</i><br>• <i>laporan hari ini</i><br>Atau upload file Excel dengan tombol 📎.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Pintasan -->
+            <div id="chatChips" class="px-3 pt-2 pb-1 bg-slate-50 border-t border-slate-100 flex gap-2 overflow-x-auto whitespace-nowrap">
+                <button type="button" data-chip="laporan hari ini" class="chat-chip shrink-0 text-xs font-semibold px-3 py-2 rounded-full bg-white border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">📊 Laporan hari ini</button>
+                <button type="button" data-chip="laporan bulan ini" class="chat-chip shrink-0 text-xs font-semibold px-3 py-2 rounded-full bg-white border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">📅 Bulan ini</button>
+                <button type="button" data-chip="contoh perintah" class="chat-chip shrink-0 text-xs font-semibold px-3 py-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition cursor-pointer">💡 Contoh perintah</button>
+            </div>
+
+            <!-- Preview File Terpilih -->
+            <div id="filePreviewContainer" class="hidden px-3 py-2 bg-indigo-50 border-t border-indigo-100 text-xs flex justify-between items-center text-indigo-700">
+                <span id="fileNameDisplay" class="truncate font-medium"></span>
+                <button id="removeFileBtn" class="text-rose-500 font-bold hover:text-rose-700 ml-2 px-1">&times;</button>
+            </div>
+
+            <!-- Input & Tombol Kirim / Upload -->
+            <div class="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+                <input type="file" id="chatFileInput" accept=".xlsx, .xls, .csv" class="hidden">
+                <button type="button" id="chatAttachBtn" class="text-slate-400 hover:text-indigo-600 p-2.5 transition cursor-pointer" title="Upload File Excel Transaksi">
+                    <i class="fa-solid fa-paperclip text-base"></i>
+                </button>
+                <input type="text" id="chatInput" placeholder="Ketik pesan atau transaksi..." class="flex-1 min-w-0 px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base sm:text-sm">
+                <button id="chatSendBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl transition shadow-md cursor-pointer"><i class="fa-solid fa-paperplane text-xs"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Sidebar Mobile & Dashboard -->
+    <script>
+        const mobileSidebar = document.getElementById('mobileSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const btnOpenSidebar = document.getElementById('btnOpenSidebar');
+        const btnCloseSidebar = document.getElementById('btnCloseSidebar');
+
+        function toggleSidebar() {
+            mobileSidebar.classList.toggle('-translate-x-full');
+            sidebarOverlay.classList.toggle('hidden');
+        }
+
+        btnOpenSidebar.addEventListener('click', toggleSidebar);
+        btnCloseSidebar.addEventListener('click', toggleSidebar);
+        sidebarOverlay.addEventListener('click', toggleSidebar);
+    </script>
+    <script type="module" src="dashboard.js"></script>
+
+    <!-- Script Kustom Chat AI & Firestore Import Excel -->
+    <script type="module">
+        import { db } from '../firebase-config.js';
+        import { collection, doc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { bacaBukuKas } from './import-excel.js';
+
+        const chatToggleBtn = document.getElementById('chatToggleBtn');
+        const chatWindow = document.getElementById('chatWindow');
+        const chatCloseBtn = document.getElementById('chatCloseBtn');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        
+        const chatAttachBtn = document.getElementById('chatAttachBtn');
+        const chatFileInput = document.getElementById('chatFileInput');
+        const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+
+        let sessionId = localStorage.getItem('cak_agus_session_id');
+        if (!sessionId) {
+            sessionId = 'session_' + Math.random().toString(36).substring(2, 9);
+            localStorage.setItem('cak_agus_session_id', sessionId);
+        }
+
+        chatToggleBtn.addEventListener('click', () => chatWindow.classList.toggle('hidden'));
+        chatCloseBtn.addEventListener('click', () => chatWindow.classList.add('hidden'));
+
+        // Pilih file Excel -> tampilkan preview, dikirim ke n8n saat tekan kirim
+        chatAttachBtn.addEventListener('click', () => chatFileInput.click());
+        chatFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            fileNameDisplay.textContent = `📎 ${file.name}`;
+            filePreviewContainer.classList.remove('hidden');
+            chatInput.focus();
+        });
+
+        removeFileBtn.addEventListener('click', () => {
+            chatFileInput.value = '';
+            filePreviewContainer.classList.add('hidden');
+        });
+
+        // ===== Chat teks & file -> n8n (Webhook) =====
+        // Node Webhook n8n (POST). Ganti host jika domain n8n Anda berbeda.
+        const N8N_CHAT_URL = 'https://n8n-7cfa5ciwspnm.eu1.sumopod.my.id/webhook/cakagus-chat';
+        const CHAT_TIMEOUT_MS = 45000;
+        let chatBusy = false;
+
+        const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function bubble(kind, html) {
+            const wrap = document.createElement('div');
+            if (kind === 'user') {
+                wrap.className = 'flex justify-end';
+                wrap.innerHTML = `<div class="bg-indigo-600 text-white p-3 rounded-2xl max-w-[85%] rounded-tr-none shadow-sm break-words">${html}</div>`;
+            } else {
+                const warna = {
+                    bot: 'bg-indigo-100 text-indigo-800',
+                    ok: 'bg-emerald-100 text-emerald-800',
+                    err: 'bg-rose-100 text-rose-800',
+                    typing: 'bg-slate-200 text-slate-600 animate-pulse text-xs'
+                }[kind] || 'bg-indigo-100 text-indigo-800';
+                wrap.className = 'flex items-start space-x-2';
+                wrap.innerHTML = `<div class="${warna} p-3 rounded-2xl max-w-[85%] rounded-tl-none shadow-sm leading-relaxed break-words">${html}</div>`;
+            }
+            chatMessages.appendChild(wrap);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return wrap;
+        }
+
+        // Balasan Respond to Webhook berbentuk {"output": "..."}
+        function extractReply(raw) {
+            try {
+                const j = JSON.parse(raw);
+                if (typeof j === 'string') return j;
+                const o = Array.isArray(j) ? j[0] : j;
+                return o?.output ?? o?.text ?? o?.jawaban ?? o?.message ?? raw;
+            } catch {
+                return raw;
+            }
+        }
+
+        function formatReply(text) {
+            return escapeHtml(text)
+                .replace(/\\n|\n/g, '<br>')
+                .replace(/#{1,6}\s?/g, '')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        function setChatBusy(busy) {
+            chatBusy = busy;
+            chatSendBtn.disabled = busy;
+            chatAttachBtn.disabled = busy;
+            document.querySelectorAll('.chat-chip').forEach((c) => { c.disabled = busy; c.classList.toggle('opacity-50', busy); });
+            chatSendBtn.classList.toggle('opacity-50', busy);
+        }
+
+        // ---- Import Excel: dibaca di browser, ditampilkan ringkasannya, lalu disimpan sekaligus ----
+        const rp = (n) => formatRupiahChat(n);
+        function formatRupiahChat(n) {
+            return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+        }
+        const tglPendek = (iso) => iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+
+        async function muatKatalog() {
+            try {
+                const snap = await getDocs(collection(db, 'daftar_barang'));
+                return snap.docs.map((d) => d.data());
+            } catch (e) {
+                console.warn('Daftar barang tidak terbaca, memakai kata kunci saja', e);
+                return [];
+            }
+        }
+
+        async function analisisExcel(file) {
+            const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+            const sheets = wb.SheetNames.map((name) => ({
+                name,
+                rows: XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: null, raw: true, blankrows: true })
+            }));
+            return bacaBukuKas(sheets, {
+                serialToYMD: (s) => { const d = XLSX.SSF.parse_date_code(s); return d ? { y: d.y, m: d.m, d: d.d } : null; },
+                katalog: await muatKatalog()
+            });
+        }
+
+        function tampilkanRingkasanImport(file, hasil) {
+            const { pemasukan, pengeluaran } = hasil.ringkas;
+            const rincian = hasil.sheets.map((s) =>
+                `<div>${escapeHtml(s.nama)}: ${s.pemasukan} masuk, ${s.pengeluaran} keluar${s.dilewati ? `, ${s.dilewati} dilewati` : ''}${s.tidakDikenali ? ' (format tidak dikenali)' : ''}</div>`).join('');
+            const contoh = hasil.contohDilewati.slice(0, 5).map((c) =>
+                `<div>${escapeHtml(c.sheet)} baris ${c.baris}: ${escapeHtml(c.nama || '(kosong)')} - ${c.alasan}</div>`).join('');
+            const peringatan = hasil.rows.length > 15000
+                ? '<div class="mt-1 text-amber-700">⚠️ Batas tulis harian Firestore gratis 20.000 data.</div>' : '';
+
+            const wrap = bubble('bot', `
+                <div class="font-bold mb-1">📄 ${escapeHtml(file.name)}</div>
+                <div>💰 Pemasukan: <b>${pemasukan.baris.toLocaleString('id-ID')}</b> baris • ${rp(pemasukan.total)}</div>
+                <div>🛒 Pengeluaran: <b>${pengeluaran.baris.toLocaleString('id-ID')}</b> baris • ${rp(pengeluaran.total)}</div>
+                <div>📅 ${tglPendek(hasil.dari)} – ${tglPendek(hasil.sampai)}</div>
+                ${hasil.dilewati ? `<div class="text-[11px] text-slate-500">⏭️ ${hasil.dilewati} baris dilewati (tanpa nama atau harga)</div>` : ''}
+                ${peringatan}
+                <details class="mt-1.5 text-[11px] text-slate-600"><summary class="cursor-pointer font-semibold">Rincian per sheet</summary>${rincian}${contoh ? `<div class="mt-1 font-semibold">Contoh yang dilewati:</div>${contoh}` : ''}</details>
+                <div class="text-[11px] text-slate-500 mt-1.5">Mengimpor ulang file yang sama tidak membuat data ganda.</div>
+                <div class="mt-2 flex gap-2">
+                    <button type="button" data-aksi="simpan" class="px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl shadow cursor-pointer">Simpan ${hasil.rows.length.toLocaleString('id-ID')} transaksi</button>
+                    <button type="button" data-aksi="batal" class="px-3 py-2 bg-white border border-slate-300 text-slate-600 text-xs font-semibold rounded-xl cursor-pointer">Batal</button>
+                </div>`);
+
+            const btnSimpan = wrap.querySelector('[data-aksi="simpan"]');
+            const btnBatal = wrap.querySelector('[data-aksi="batal"]');
+            btnBatal.addEventListener('click', () => {
+                wrap.querySelectorAll('button').forEach((b) => b.remove());
+                bubble('bot', 'Import dibatalkan. Tidak ada data yang disimpan.');
+            });
+            btnSimpan.addEventListener('click', async () => {
+                if (chatBusy) return;
+                wrap.querySelectorAll('button').forEach((b) => b.remove());
+                await simpanImport(hasil.rows);
+            });
+        }
+
+        async function simpanImport(rows) {
+            setChatBusy(true);
+            const typing = bubble('typing', `Menyimpan 0 / ${rows.length.toLocaleString('id-ID')}...`);
+            const admin = namaAdmin();
+            try {
+                const UKURAN = 400; // batas Firestore 500 operasi per commit
+                for (let i = 0; i < rows.length; i += UKURAN) {
+                    const batch = writeBatch(db);
+                    rows.slice(i, i + UKURAN).forEach((r) => {
+                        batch.set(doc(db, 'transaksi', r.id), {
+                            tanggal: r.tanggal, jenis: r.jenis, nama: r.nama, jumlah: r.jumlah,
+                            harga: r.harga, metode: r.metode, total: r.total, admin, sumber: 'import-excel'
+                        });
+                    });
+                    await batch.commit();
+                    typing.firstElementChild.textContent = `Menyimpan ${Math.min(i + UKURAN, rows.length).toLocaleString('id-ID')} / ${rows.length.toLocaleString('id-ID')}...`;
+                }
+                typing.remove();
+                bubble('ok', `✅ ${rows.length.toLocaleString('id-ID')} transaksi berhasil diimpor<br>👤 Dicatat oleh ${escapeHtml(admin)}`);
+            } catch (error) {
+                typing.remove();
+                console.error('Gagal simpan import:', error);
+                bubble('err', 'Gagal menyimpan ke Firestore: ' + escapeHtml(error.message || 'periksa koneksi dan izin tulis') + '<br>Data yang sudah masuk aman, ulangi import untuk melengkapi.');
+            } finally {
+                setChatBusy(false);
+            }
+        }
+
+        // Nama admin yang sedang login (disimpan saat login)
+        const namaAdmin = () => (sessionStorage.getItem('adminName') || 'Admin').trim() || 'Admin';
+        document.getElementById('chatAdminName').textContent = namaAdmin();
+
+        // ---- Kirim pesan teks ke n8n ----
+        async function kirimKeN8n(text) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), CHAT_TIMEOUT_MS);
+            try {
+                const response = await fetch(N8N_CHAT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: sessionId, admin: namaAdmin(), chatInput: text }),
+                    signal: ctrl.signal
+                });
+                const bodyText = await response.text();
+                if (!response.ok) {
+                    let m = bodyText;
+                    try { m = JSON.parse(bodyText).message || m; } catch {}
+                    const err = new Error(m || ('HTTP ' + response.status));
+                    err.fromServer = true;
+                    throw err;
+                }
+                return String(extractReply(bodyText));
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function kirimPesanKeAI(teksLangsung) {
+            const text = (typeof teksLangsung === 'string' ? teksLangsung : chatInput.value).trim();
+            const file = chatFileInput.files[0] || null;
+            if ((!text && !file) || chatBusy) return;
+
+            setChatBusy(true);
+            bubble('user', (file ? `📎 ${escapeHtml(file.name)}${text ? '<br>' : ''}` : '') + escapeHtml(text));
+            chatInput.value = '';
+            chatFileInput.value = '';
+            filePreviewContainer.classList.add('hidden');
+            const typing = bubble('typing', file ? 'Membaca file Excel...' : 'Sedang mengetik...');
+
+            try {
+                if (file) {
+                    const hasil = await analisisExcel(file);
+                    typing.remove();
+                    if (hasil.rows.length === 0) {
+                        bubble('err', 'Tidak ada data yang bisa dibaca. Pastikan ada kolom <b>Nama / Keterangan</b> dan <b>Harga</b> atau <b>Total</b>.');
+                    } else {
+                        tampilkanRingkasanImport(file, hasil);
+                    }
+                    return;
+                }
+                const reply = await kirimKeN8n(text);
+                typing.remove();
+                bubble(reply.startsWith('✅') ? 'ok' : 'bot', formatReply(reply));
+            } catch (error) {
+                typing.remove();
+                const msg = error.name === 'AbortError'
+                    ? 'Server terlalu lama merespons. Coba lagi sebentar.'
+                    : error.fromServer
+                        ? 'Error dari n8n: ' + error.message
+                        : file ? 'Gagal membaca file Excel: ' + (error.message || 'file tidak valid') : 'Gagal terhubung ke server n8n.';
+                bubble('err', escapeHtml(msg));
+                console.error('Chat n8n error:', error);
+            } finally {
+                setChatBusy(false);
+                chatInput.focus();
+            }
+        }
+
+        document.querySelectorAll('.chat-chip').forEach((chip) => {
+            chip.addEventListener('click', () => kirimPesanKeAI(chip.dataset.chip));
+        });
+
+        chatSendBtn.addEventListener('click', () => kirimPesanKeAI());
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                kirimPesanKeAI();
+            }
+        });
+    </script>
+</body>
+</html>

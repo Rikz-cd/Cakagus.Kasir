@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Cak Agus Komputer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .animate-fade-up { animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex font-sans antialiased overflow-x-hidden">
+
+    <!-- CONTAINER UTAMA (Split Screen Layout) -->
+    <div class="flex flex-col lg:flex-row w-full min-h-screen">
+        
+        <!-- SISI KIRI: Gambar Latar Belakang & Sambutan -->
+        <div class="hidden md:flex lg:w-1/2 relative bg-slate-900 items-center justify-center p-8 lg:p-16 overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ73eR375c9_e1EXTWm_YLBBP-6n2DHpFqh-K5P5KBE-Aej0r2VB8zCznyO&s=10" alt="Background Komputer" class="w-full h-full object-cover opacity-30 transform hover:scale-105 transition-transform duration-1000">
+                <div class="absolute inset-0 bg-gradient-to-tr from-slate-950 via-indigo-950/70 to-transparent"></div>
+            </div>
+
+            <!-- Konten Teks di Sisi Kiri -->
+            <div class="relative z-10 text-white space-y-4 max-w-lg">
+                <div class="w-14 h-14 bg-indigo-600/80 backdrop-blur-md rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/30 mb-6">
+                    <i class="fa-solid fa-computer text-2xl text-white"></i>
+                </div>
+                <h1 class="text-3xl lg:text-4xl font-black tracking-tight leading-tight">CAK AGUS KOMPUTER</h1>
+                <p class="text-indigo-200 text-sm lg:text-base font-medium leading-relaxed"></p>
+            </div>
+        </div>
+
+        <!-- SISI KANAN: Form Login Utama -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10 lg:p-16 bg-gradient-to-br from-slate-50 via-indigo-50/40 to-purple-50/40 relative min-h-screen lg:min-h-0">
+            
+            <div class="animate-fade-up w-full max-w-md bg-white border border-slate-200/80 p-8 sm:p-10 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.06)] transition-all">
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-wider mb-2">WELCOME</h2>
+                    <p class="text-slate-500 text-xs sm:text-sm">Silakan masukkan kredensial admin Anda</p>
+                </div>
+                
+                <!-- Pesan Error -->
+                <div id="error-msg" class="hidden bg-rose-50 border border-rose-200 text-rose-600 p-3.5 rounded-2xl mb-6 text-xs sm:text-sm text-center font-medium shadow-sm">
+                    <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Username atau Password salah!
+                </div>
+
+                <form id="loginForm" class="space-y-5">
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase tracking-wider mb-2">Username</label>
+                        <input type="text" id="username" placeholder="Masukkan username" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all text-sm" required autocomplete="off">
+                    </div>
+
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase tracking-wider mb-2">Password</label>
+                        <input type="password" id="password" placeholder="Masukkan password" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition-all text-sm" required>
+                    </div>
+
+                    <!-- Tambahan id="btnLogin" disini -->
+                    <button type="submit" id="btnLogin" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 text-sm tracking-widest mt-2">
+                        LOGIN
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Tambahan type="module" disini -->
+    <script type="module" src="login.js"></script>
+</body>
+</html>

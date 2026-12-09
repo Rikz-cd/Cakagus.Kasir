@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Pemasukan | CAK AGUS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .payment-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+    <div class="bg-white border border-slate-200 rounded-[2.5rem] shadow-xl w-full max-w-lg overflow-hidden animate-fade-up">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 sm:p-8 text-white flex justify-between items-center shadow-md">
+            <h1 class="text-lg font-bold flex items-center"><i class="fa-solid fa-wallet mr-3"></i> Input Pemasukan</h1>
+            <a href="../admin/dashboard.html" class="bg-white/20 hover:bg-white/30 p-2.5 rounded-full transition backdrop-blur-md"><i class="fa-solid fa-xmark text-sm"></i></a>
+        </div>
+        
+        <div class="p-6 sm:p-8">
+            <form id="formPemasukan" autocomplete="off" class="space-y-5">
+                <div>
+                    <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Kategori Pemasukan</label>
+                    <select id="kategoriPemasukan" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-700 text-sm cursor-pointer" required>
+                        <option value="" disabled selected>-- Pilih Kategori --</option>
+                        <option value="Print/Fotocopy">1. Print / Fotocopy / Jasa Foto</option>
+                        <option value="Barang ATK">2. Barang ATK</option>
+                        <option value="Minuman">3. Minuman</option>
+                        <option value="Lainnya">4. Lainnya</option> <!-- OPSI BARU -->
+                    </select>
+                </div>
+
+                <!-- Bagian Print / Fotocopy / Foto -->
+                <div id="sectionPrint" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Pilih Jasa</label>
+                        <select id="selectJenisPrint" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-700 text-sm cursor-pointer">
+                            <option value="Fotocopy">Fotocopy</option>
+                            <option value="Print">Print</option>
+                            <option value="Jasa Foto">Jasa Foto</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Lembar / Pcs</label>
+                            <input type="number" id="jumlahPrint" min="1" value="1" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Total Harga (Rp)</label>
+                            <input type="number" id="hargaPrint" min="0" placeholder="Total bayar..." class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian Barang ATK -->
+                <div id="sectionAtk" class="hidden space-y-4">
+                    <div class="relative">
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Cari Barang ATK</label>
+                        <div class="relative">
+                            <input type="text" id="searchBarang" placeholder="Ketik nama barang..." class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                            <i class="fa-solid fa-magnifying-glass absolute right-4 top-4 text-slate-400"></i>
+                        </div>
+                        <div id="suggestionsBox" class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-48 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Harga Satuan</label>
+                        <input type="text" id="displayHarga" class="w-full px-4 py-3.5 bg-slate-100 border border-slate-200 rounded-2xl text-slate-500 font-bold text-sm cursor-not-allowed" disabled value="Rp 0">
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Jumlah Terjual (Qty)</label>
+                        <input type="number" id="jumlah" min="1" value="1" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Bagian Minuman -->
+                <div id="sectionMinuman" class="hidden space-y-4">
+                    <div class="relative">
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Cari Minuman</label>
+                        <div class="relative">
+                            <input type="text" id="searchMinuman" placeholder="Ketik nama minuman..." class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                            <i class="fa-solid fa-magnifying-glass absolute right-4 top-4 text-slate-400"></i>
+                        </div>
+                        <div id="suggestionsMinuman" class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-48 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Harga Satuan</label>
+                        <input type="text" id="displayHargaMinuman" class="w-full px-4 py-3.5 bg-slate-100 border border-slate-200 rounded-2xl text-slate-500 font-bold text-sm cursor-not-allowed" disabled value="Rp 0">
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Jumlah Pesanan (Qty)</label>
+                        <input type="number" id="jumlahMinuman" min="1" value="1" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Bagian Lainnya (BARU) -->
+                <div id="sectionLainnya" class="hidden space-y-4">
+                    <div class="relative">
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Cari Barang Lainnya</label>
+                        <div class="relative">
+                            <input type="text" id="searchLainnya" placeholder="Ketik nama item..." class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                            <i class="fa-solid fa-magnifying-glass absolute right-4 top-4 text-slate-400"></i>
+                        </div>
+                        <div id="suggestionsLainnya" class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-48 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Harga Satuan</label>
+                        <input type="text" id="displayHargaLainnya" class="w-full px-4 py-3.5 bg-slate-100 border border-slate-200 rounded-2xl text-slate-500 font-bold text-sm cursor-not-allowed" disabled value="Rp 0">
+                    </div>
+                    <div>
+                        <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Jumlah Terjual (Qty)</label>
+                        <input type="number" id="jumlahLainnya" min="1" value="1" class="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Bagian Metode Pembayaran (Button) -->
+                <div>
+                    <label class="block text-slate-600 text-xs font-bold uppercase mb-2">Metode Pembayaran</label>
+                    <div class="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 shadow-inner">
+                        <input type="hidden" id="metodePembayaranValue" value="Cash">
+                        
+                        <button type="button" id="btnCash" class="payment-btn flex-1 bg-white text-emerald-700 font-bold py-3 rounded-xl shadow-sm text-sm border border-emerald-200">
+                            <i class="fa-solid fa-money-bill-wave mr-1.5"></i> TUNAI
+                        </button>
+                        
+                        <button type="button" id="btnQris" class="payment-btn flex-1 text-slate-500 hover:text-slate-700 font-medium py-3 rounded-xl text-sm border border-transparent">
+                            <i class="fa-solid fa-qrcode mr-1.5"></i> QRIS
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all text-sm tracking-wider transform hover:-translate-y-0.5 mt-2">
+                    <i class="fa-solid fa-check-circle mr-2"></i> SIMPAN PEMASUKAN
+                </button>
+            </form>
+        </div>
+    </div>
+    <script type="module" src="pemasukan.js"></script>
+</body>
+</html>
